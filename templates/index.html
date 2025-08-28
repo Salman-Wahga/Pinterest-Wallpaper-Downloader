@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Wallpaper Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e60023;
+            --secondary: #efefef;
+            --dark: #111;
+            --light: #fff;
+            --gray: #767676;
+            --success: #0a8a00;
+            --card-bg: #1a1a1a;
+            --section-bg: #222;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #ff8a00, #e60023);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .download-section, .preview-section {
+            background: var(--section-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+        }
+        
+        .url-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            background: #333;
+            color: var(--light);
+            font-size: 1rem;
+        }
+        
+        input[type="text"]::placeholder {
+            color: #999;
+        }
+        
+        button {
+            background: var(--primary);
+            color: var(--light);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            background: #ff0019;
+            transform: translateY(-2px);
+        }
+        
+        .info-box {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .info-title i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .feature {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .preview-content {
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .placeholder {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .placeholder i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #444;
+        }
+        
+        .media-container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .media-container img, .media-container video {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: var(--success);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+        }
+        
+        .download-btn:hover {
+            background: #0c6b00;
+            transform: translateY(-2px);
+        }
+        
+        .metadata {
+            width: 100%;
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .metadata h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        
+        th {
+            background: #2a2a2a;
+            font-weight: 600;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #333;
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .error-message {
+            color: #ff4d4d;
+            margin-top: 10px;
+            padding: 10px;
+            background: #332;
+            border-radius: var(--border-radius);
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            color: var(--gray);
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fab fa-pinterest"></i>
+                <h1>Pinterest Wallpaper Downloader</h1>
+            </div>
+            <p class="tagline">Download high-quality wallpapers from Pinterest with automatic categorization using AI</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="download-section">
+                <div class="section-title">
+                    <i class="fas fa-download"></i>
+                    <h2>Download Wallpaper</h2>
+                </div>
+                
+                <form id="download-form">
+                    <div class="url-input">
+                        <input type="text" id="pinterest-url" placeholder="Paste Pinterest URL here..." required>
+                        <button type="submit">Download</button>
+                    </div>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Downloading and processing your wallpaper...</p>
+                </div>
+                
+                <div class="error-message" id="error-message"></div>
+                
+                <div class="info-box">
+                    <div class="info-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>How It Works</h3>
+                    </div>
+                    <p>Paste any Pinterest image or video URL, and our AI will automatically categorize it while downloading the highest quality version available.</p>
+                </div>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-robot"></i>
+                        <span>AI-Powered Categorization</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-highlight"></i>
+                        <span>High Quality Downloads</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Fast Processing</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure & Private</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <div class="section-title">
+                    <i class="fas fa-eye"></i>
+                    <h2>Preview</h2>
+                </div>
+                
+                <div class="preview-content" id="preview-area">
+                    <div class="placeholder" id="placeholder">
+                        <i class="fas fa-image"></i>
+                        <p>Your downloaded wallpaper will appear here</p>
+                    </div>
+                    
+                    <div class="media-container" id="media-container" style="display: none;">
+                        <!-- Media will be inserted here -->
+                    </div>
+                    
+                    <a href="#" class="download-btn" id="download-btn" style="display: none;">
+                        <i class="fas fa-download"></i> Download Wallpaper
+                    </a>
+                    
+                    <div class="metadata" id="metadata" style="display: none;">
+                        <h3><i class="fas fa-info-circle"></i> File Information</h3>
+                        <table id="metadata-table">
+                            <!-- Metadata will be inserted here -->
+                        </table>
+                        <div class="category-badge" id="category-badge">
+                            <!-- Category will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Pinterest Wallpaper Downloader &copy; 2023 | All Rights Reserved</p>
+            <p>This tool is for personal use only. Please respect copyright laws.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('download-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const url = document.getElementById('pinterest-url').value;
+            if (!url) return;
+            
+            // Show loading state, hide error
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('media-container').style.display = 'none';
+            document.getElementById('download-btn').style.display = 'none';
+            document.getElementById('metadata').style.display = 'none';
+            
+            try {
+                const formData = new FormData();
+                formData.append('url', url);
+                
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    // Display the downloaded media
+                    const mediaContainer = document.getElementById('media-container');
+                    
+                    if (data.is_image) {
+                        mediaContainer.innerHTML = `<img src="/view_file?path=${data.path}" alt="Downloaded wallpaper">`;
+                    } else {
+                        mediaContainer.innerHTML = `
+                            <video controls autoplay loop>
+                                <source src="/view_file?path=${data.path}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        `;
+                    }
+                    
+                    mediaContainer.style.display = 'block';
+                    
+                    // Show download button
+                    const downloadBtn = document.getElementById('download-btn');
+                    downloadBtn.href = `/download_file?path=${data.path}`;
+                    downloadBtn.style.display = 'inline-flex';
+                    
+                    // Show metadata
+                    const metadataTable = document.getElementById('metadata-table');
+                    metadataTable.innerHTML = '';
+                    
+                    for (const [key, value] of Object.entries(data.metadata)) {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<th>${key}</th><td>${value}</td>`;
+                        metadataTable.appendChild(row);
+                    }
+                    
+                    document.getElementById('metadata').style.display = 'block';
+                    
+                    // Show category
+                    document.getElementById('category-badge').textContent = 
+                        `Category: ${data.category} > ${data.subcategory}`;
+                    
+                } else {
+                    // Show error message
+                    const errorElement = document.getElementById('error-message');
+                    errorElement.textContent = data.error || 'Download failed. Please try again.';
+                    errorElement.style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+                
+                const errorElement = document.getElementById('error-message');
+                errorElement.textContent = 'An error occurred. Please try again.';
+                errorElement.style.display = 'block';
+                document.getElementById('placeholder').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
